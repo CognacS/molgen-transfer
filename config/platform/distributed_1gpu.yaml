@@ -1,0 +1,5 @@
+num_nodes: 2
+accelerator: gpu
+devices: 1    # also called world_size in case of distributed training
+strategy: ddp
+
