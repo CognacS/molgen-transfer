@@ -1,0 +1,8 @@
+# @package _global_
+# ZINC raw/EMA warm start; fresh target optimizer.
+defaults:
+  - /default
+  - _self_
+
+arm: finetune
+regime: fraction_0.1

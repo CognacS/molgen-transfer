@@ -43,7 +43,6 @@ from src.datatypes.sparse import SparseGraph, SparseEdges
 from copy import copy
 from src.noise.core import dict_of_noise_processes_from_config
 from src.noise.config_support import build_noise_process
-from src.noise.batch_transform.sequence_sampler import sample_sequences
 
 ###############  METRICS IMPORTS  ################
 import src.evaluation.metrics as m_list

@@ -1,4 +1,6 @@
-# D4: Distance Diffusion for a Truly Equivariant Molecular Design
+# De Novo Drug Design in Low-Data Regimes via Diffusion Models and Transfer Learning
+
+This repository compares fine-tuning the original pretrained ZINC D4 model with training from scratch on QM9 across full-data and low-data settings.
 
 ## Requirements
 
@@ -16,6 +18,20 @@ The code was tested with Python 3.11.7. The requirements can be installed by fol
     which will compile required cython and c++ code, if needed.
 
 ## Experiments
+
+### Transfer-learning comparison
+
+The two experimental arms use matching QM9 partitions:
+
+- **Fine-tuning:** [configs](config/transfer/finetune/).
+- **From scratch:** [configs](config/transfer/scratch/).
+
+```bash
+python transfer_learning.py --config-name finetune/fraction_1
+python transfer_learning.py --config-name scratch/fraction_1
+```
+
+Replace `fraction_1` with another fraction config or `total_200` for the low-data experiments. Shared training and evaluation settings are in [config/transfer/default.yaml](config/transfer/default.yaml).
 
 ### Reproducibility
 For CUDA>=10.2, to run any experiments in a reproducible way, it is necessary to set the environment variable:
@@ -63,19 +79,6 @@ which will download the dataset required for configuration `+preset/<group>=<pre
 
 ### Checkpoints and logging
 Checkpoints are saved in a new directory ./checkpoints, and logging can be done through TensorBoard or WandB, which requires a free account to be used.
-
-### Computing KDEs
-To compute Kernel Density Estimates (KDEs) for the generated molecules (in the form of `.pkl` files inside the checkpoints' directories), use the following command:
-```bash
-    python compute_kdes_checkpoints.py
-```
-that will generate a new directory `./kdes` with the same folder structure as `./checkpoints`.
-Arguments can be entered by customizing `compute_kdes_checkpoints.py`.
-To compute KDEs for datasets, use the following command:
-```bash
-    python compute_kdes_dataset.py +preset/<group>=<preset>
-```
-which will compute the KDEs for the dataset required for configuration `+preset/<group>=<preset>`.
 
 ## License
 This code is released under the MIT License. See LICENSE file for details.

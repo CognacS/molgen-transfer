@@ -184,3 +184,6 @@ metrics_spikes/
 *graphops_c.c
 
 /kdes*/
+
+paper/
+tests/

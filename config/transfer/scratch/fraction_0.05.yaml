@@ -1,0 +1,8 @@
+# @package _global_
+# Optional matched scratch control; planning never launches it.
+defaults:
+  - /default
+  - _self_
+
+arm: scratch
+regime: fraction_0.05

@@ -1,0 +1,77 @@
+# Hydra entrypoint: python transfer_learning.py --config-name finetune/fraction_1
+# Legacy subcommands remain supported.
+# Paths resolve relative to the repository root, not the current working directory.
+defaults:
+  - _self_
+mode: train
+seed: 0
+resume: null
+max_batches: null
+include_scratch: false
+reference_split: test
+qm9_root: datasets/qm9
+zinc_root: datasets/zinc
+manifests_dir: datasets/qm9/subsets
+output_dir: outputs/transfer_learning/step_runs
+checkpoint_dir: checkpoints/transfer_learning_steps
+regime: fraction_1
+split_seed: ${seed}
+train_seed: ${seed}
+arm: finetune  # scratch is available plumbing; never launched by prepare/plan
+source_raw: checkpoints/zinc-d4/epoch=699-step=85400.ckpt
+source_ema: checkpoints/zinc-d4/epoch=699-step=85400-EMA.ckpt
+reference_checkpoint: checkpoints/qm9-d4/epoch=1769-step=125670-EMA.ckpt
+device: auto
+cpu_threads: 2
+deterministic: true
+# Match the original QM9 pipeline: warn for kernels without deterministic CUDA implementations.
+deterministic_warn_only: true
+max_steps: 71000  # full-QM9 budget: floor(110194 / 1536) * 1000
+log_every_steps: 100
+checkpoint_every_steps: 1000
+batch_size: 1536
+learning_rate: 0.0002
+weight_decay: 1.0e-12
+gradient_clip: 1.0
+num_workers: 0
+drop_last: true  # retain the batch when the entire cohort is smaller than batch_size
+early_stopping:
+  enabled: true
+  patience: 10  # validation checks, not epochs
+  min_delta: 0.0
+wandb:
+  enabled: true
+  mode: online
+  entity: d4-mol-generation
+  project: molgen-transfer
+  dir: logs
+  name: null
+  id: null
+ema:
+  decay: 0.999
+  every: 10  # preserve the original policy under the common optimizer-step budget
+  start_step: 3000  # source warmup is already completed; do not restart it
+evaluation:
+  every_steps: 2000
+  validation_samples: 1000
+  test_samples: 10000
+  batch_size: 1000
+  seed: 20261124
+  fcd: true
+  fcd_device: cpu
+  evaluate_initial: true
+# All regimes sample each canonical partition independently. total_200 is
+# exactly 100 train + 50 valid + 50 test, not 200 training molecules.
+sweep:
+  split_seeds: [0, 1, 2]
+  regimes: [fraction_1, fraction_0.5, fraction_0.2, fraction_0.1, fraction_0.05, fraction_0.02, fraction_0.01, total_200]
+
+# Match the main pipeline's Hydra configuration snapshots without changing cwd.
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: outputs/transfer_learning/hydra/${now:%Y-%m-%d}/${now:%H-%M-%S-%f}
+  sweep:
+    dir: outputs/transfer_learning/hydra/multirun/${now:%Y-%m-%d}/${now:%H-%M-%S-%f}
+    subdir: ${hydra.job.num}
